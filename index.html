@@ -116,7 +116,8 @@ body:not([data-s=play]):not([data-s=pause]) :is(.hud,.foot){display:none}
     <h2>Duraklatıldı</h2>
     <div class="set">
       <div><label>Hassasiyet</label><div class="seg" data-k="sens"><button data-v="0.7">Düşük</button><button data-v="1">Orta</button><button data-v="1.4">Yüksek</button></div></div>
-      <div><label>Dikey nişan</label><div class="seg" data-k="inv"><button data-v="false">Normal</button><button data-v="true">Ters</button></div></div>
+      <div><label>Yatay nişan</label><div class="seg" data-k="ix"><button data-v="false">Normal</button><button data-v="true">Ters</button></div></div>
+      <div><label>Dikey nişan</label><div class="seg" data-k="iy"><button data-v="false">Normal</button><button data-v="true">Ters</button></div></div>
       <div><label>Nişan modu</label><div class="seg" data-k="mode"><button data-v="gyro">Jiroskop</button><button data-v="drag">Dokunmatik</button></div></div>
       <div><label>Ses</label><div class="seg" data-k="snd"><button data-v="true">Açık</button><button data-v="false">Kapalı</button></div></div>
     </div>
@@ -143,7 +144,7 @@ const D2R=Math.PI/180,R2D=180/Math.PI,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const FONT='Fredoka,"Trebuchet MS",sans-serif';
 const store={get(k,d){try{const v=localStorage.getItem('balonavi.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('balonavi.'+k,JSON.stringify(v))}catch(e){}}};
-const prefs={sens:store.get('sens',1),inv:store.get('inv',false),snd:store.get('snd',true)};
+const prefs={sens:store.get('sens',1),ix:store.get('ix',false),iy:store.get('iy',false),snd:store.get('snd',true)};
 let best=store.get('best',0);
 
 /* ---------- sizing & scenery ---------- */
@@ -211,8 +212,8 @@ function aimGyro(){
   const ang=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*D2R;
   const hx=dx*Math.cos(ang)-dy*Math.sin(ang),hy=dx*Math.sin(ang)+dy*Math.cos(ang);
   const yaw=Math.atan2(hx,-dz)*R2D,pitch=Math.atan2(hy,Math.hypot(hx,dz))*R2D;
-  cross.tx=clamp(W/2+yaw*(W/2)/(20/prefs.sens),0,W);
-  cross.ty=clamp(H/2-(prefs.inv?-1:1)*pitch*(H/2)/(30/prefs.sens),0,H);
+  cross.tx=clamp(W/2-(prefs.ix?-1:1)*yaw*(W/2)/(20/prefs.sens),0,W);
+  cross.ty=clamp(H/2+(prefs.iy?-1:1)*pitch*(H/2)/(30/prefs.sens),0,H);
 }
 function onOri(e){
   if(e.alpha==null&&e.beta==null)return;
